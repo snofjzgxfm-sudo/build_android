@@ -9,17 +9,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
       - name: Unzip proyek
         run: |
           unzip -o ".github/workflows/leonx-by-rezzy-fixed.zip" -d proyek
-          find proyek -maxdepth 3 -name gradlew
+          find proyek -maxdepth 3 -name settings.gradle.kts
       - name: Build
         run: |
-          cd $(dirname $(find proyek -name gradlew | head -1))
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd "$(dirname "$(find proyek -name settings.gradle.kts | head -1)")"
+          gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: "proyek/**/build/outputs/apk/debug/*.apk"
