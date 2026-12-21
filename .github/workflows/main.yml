@@ -12,7 +12,7 @@ jobs:
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.11.1
+          gradle-version: 9.3.1
       - name: Unzip proyek
         run: |
           unzip -o ".github/workflows/leonx-by-rezzy-fixed.zip" -d proyek
@@ -25,3 +25,4 @@ jobs:
         with:
           name: app-debug
           path: "proyek/**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
