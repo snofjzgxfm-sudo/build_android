@@ -11,16 +11,29 @@ jobs:
           java-version: 17
       - uses: android-actions/setup-android@v3
 
-      - name: Install NDK + SDK 36
-        run: sdkmanager "ndk;27.1.12297006" "platforms;android-36"
-
-      - name: Unzip proyek mapping
+      - name: Accept Licenses + Install NDK + SDK 36
         run: |
-          unzip -o "klyro-main.zip" -d proyek
-          ls -la proyek
-          PROJECT_DIR=$(dirname $(find proyek -name "settings.gradle.kts" | head -1))
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-36" "ndk;27.1.12297006"
+          yes | sdkmanager --licenses || true
+
+      - name: Unzip proyek (Auto Detect)
+        run: |
+          ZIP_FILE=$(find . -name "klyro-main.zip" -o -name "leonx-by-rezzy-fixed.zip" | head -1)
+          if [ -z "$ZIP_FILE" ]; then
+            ZIP_FILE=$(find . -name "*.zip" | head -1)
+          fi
+          echo "Zip yang dipakai: $ZIP_FILE"
+          if [ -n "$ZIP_FILE" ]; then
+            unzip -o "$ZIP_FILE" -d proyek
+          fi
+          if [ -d "proyek" ]; then
+            PROJECT_DIR=$(dirname $(find proyek -name "settings.gradle.kts" | head -1))
+          else
+            PROJECT_DIR=$(dirname $(find . -name "settings.gradle.kts" | head -1))
+            PROJECT_DIR=${PROJECT_DIR:-.}
+          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          echo "Ketemu di: $PROJECT_DIR"
 
       - name: Build
         run: |
@@ -31,5 +44,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: "proyek/**/build/outputs/apk/debug/*.apk"
+          path: "**/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
