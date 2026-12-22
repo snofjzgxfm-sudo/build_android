@@ -10,17 +10,24 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.3.1
-      - name: Unzip proyek
+
+      - name: Install NDK + SDK 36
+        run: sdkmanager "ndk;27.1.12297006" "platforms;android-36"
+
+      - name: Unzip proyek mapping
         run: |
-          unzip -o ".github/workflows/leonx-by-rezzy-fixed.zip" -d proyek
-          find proyek -maxdepth 3 -name settings.gradle.kts
+          unzip -o "klyro-main.zip" -d proyek
+          ls -la proyek
+          PROJECT_DIR=$(dirname $(find proyek -name "settings.gradle.kts" | head -1))
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Ketemu di: $PROJECT_DIR"
+
       - name: Build
         run: |
-          cd "$(dirname "$(find proyek -name settings.gradle.kts | head -1)")"
-          gradle assembleDebug --stacktrace
+          cd $PROJECT_DIR
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
